@@ -59,6 +59,7 @@ header p {
   border-radius: 8px;
   font-size: 16px;
   font-weight: bold;
+  cursor: pointer;
 }
 
 section {
@@ -107,6 +108,7 @@ section h2 {
   padding: 9px 16px;
   border-radius: 6px;
   font-weight: bold;
+  cursor: pointer;
 }
 
 .cart {
@@ -116,7 +118,27 @@ section h2 {
   line-height: 2;
 }
 
-.cart button {
+.cart-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #2a2a2a;
+  padding: 8px 12px;
+  border-radius: 8px;
+  margin-bottom: 8px;
+}
+
+.remove-btn {
+  background: #ff4444;
+  color: white;
+  border: none;
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.send-btn {
   background: #ff9d00;
   border: none;
   padding: 12px;
@@ -124,6 +146,7 @@ section h2 {
   border-radius: 7px;
   font-weight: bold;
   margin-top: 12px;
+  cursor: pointer;
 }
 
 footer {
@@ -148,7 +171,7 @@ footer {
     أشهى الوجبات والمأكولات الطازجة
     بانتظارك يومياً
   </p>
-  <button onclick="document.getElementById('menu').scrollIntoView()">
+  <button onclick="document.getElementById('menu').scrollIntoView({behavior: 'smooth'})">
     تصفح القائمة
   </button>
 </div>
@@ -162,7 +185,7 @@ footer {
       <div class="food">🍔</div>
       <h3>برغر كلاسيك</h3>
       <p>15 شيكل</p>
-      <button onclick="add('برغر كلاسيك',15)">
+      <button onclick="add('برغر كلاسيك', 15)">
         أضف للسلة
       </button>
     </div>
@@ -171,7 +194,7 @@ footer {
       <div class="food">🍕</div>
       <h3>بيتزا</h3>
       <p>25 شيكل</p>
-      <button onclick="add('بيتزا',25)">
+      <button onclick="add('بيتزا', 25)">
         أضف للسلة
       </button>
     </div>
@@ -180,7 +203,7 @@ footer {
       <div class="food">🍟</div>
       <h3>بطاطا مقلية</h3>
       <p>8 شيكل</p>
-      <button onclick="add('بطاطا مقلية',8)">
+      <button onclick="add('بطاطا مقلية', 8)">
         أضف للسلة
       </button>
     </div>
@@ -189,7 +212,25 @@ footer {
       <div class="food">🥤</div>
       <h3>مشروب</h3>
       <p>5 شيكل</p>
-      <button onclick="add('مشروب',5)">
+      <button onclick="add('مشروب', 5)">
+        أضف للسلة
+      </button>
+    </div>
+
+    <div class="card">
+      <div class="food">🌯</div>
+      <h3>شاورما</h3>
+      <p>18 شيكل</p>
+      <button onclick="add('شاورما', 18)">
+        أضف للسلة
+      </button>
+    </div>
+
+    <div class="card">
+      <div class="food">🍔</div>
+      <h3>برغر دبل</h3>
+      <p>22 شيكل</p>
+      <button onclick="add('برغر دبل', 22)">
         أضف للسلة
       </button>
     </div>
@@ -204,7 +245,7 @@ footer {
     <div id="items">السلة فارغة حالياً</div>
     <h3>المجموع: <span id="total">0</span> شيكل</h3>
 
-    <button onclick="order()">
+    <button class="send-btn" onclick="order()">
       إرسال الطلب عبر واتساب
     </button>
   </div>
@@ -219,7 +260,12 @@ footer {
 let cart = [];
 
 function add(name, price) {
-  cart.push({name, price});
+  cart.push({ name, price });
+  showCart();
+}
+
+function removeItem(index) {
+  cart.splice(index, 1);
   showCart();
 }
 
@@ -229,17 +275,23 @@ function showCart() {
 
   items.innerHTML = "";
 
-  cart.forEach(item => {
+  if (cart.length === 0) {
+    items.textContent = "السلة فارغة حالياً";
+    document.getElementById("total").textContent = 0;
+    return;
+  }
+
+  cart.forEach((item, index) => {
     total += item.price;
-    items.innerHTML +=
-      `<p>${item.name} - ${item.price} شيكل</p>`;
+    items.innerHTML += `
+      <div class="cart-item">
+        <span>${item.name} - ${item.price} شيكل</span>
+        <button class="remove-btn" onclick="removeItem(${index})">حذف</button>
+      </div>
+    `;
   });
 
   document.getElementById("total").textContent = total;
-
-  if (cart.length === 0) {
-    items.textContent = "السلة فارغة حالياً";
-  }
 }
 
 function order() {
@@ -248,19 +300,22 @@ function order() {
     return;
   }
 
+  let phone = "972598563206";
   let message = "مرحباً، أريد طلب:\n";
 
   cart.forEach(item => {
-    message += item.name + " - " + item.price + " شيكل\n";
+    message += `- ${item.name} - ${item.price} شيكل\n`;
   });
 
-  message += "المجموع: " +
-    cart.reduce((sum,item) => sum + item.price,0) +
-    " شيكل";
+  let total = cart.reduce((sum, item) => sum + item.price, 0);
+  message += `المجموع: ${total} شيكل`;
 
-  alert("هذا نموذج تجريبي. سنربط رقم واتساب المطعم لاحقاً.");
+  let url = "https://wa.me/" + phone + "?text=" + encodeURIComponent(message);
+  window.open(url, "_blank");
 }
 </script>
 
 </body>
 </html>
+
+
