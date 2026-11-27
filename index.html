@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TASTY HOUSE</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #111;
+  color: white;
+}
+
+header {
+  background: #1b1b1b;
+  padding: 22px;
+  text-align: center;
+  border-bottom: 2px solid #ff9d00;
+}
+
+header h1 {
+  color: #ff9d00;
+  font-size: 30px;
+}
+
+header p {
+  color: #ccc;
+  margin-top: 8px;
+}
+
+.hero {
+  padding: 45px 20px;
+  text-align: center;
+  background: linear-gradient(135deg,#292929,#111);
+}
+
+.hero h2 {
+  font-size: 27px;
+  margin-bottom: 12px;
+}
+
+.hero p {
+  color: #ccc;
+  line-height: 1.8;
+}
+
+.hero button {
+  background: #ff9d00;
+  border: none;
+  padding: 13px 25px;
+  margin-top: 20px;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: bold;
+}
+
+section {
+  padding: 25px 16px;
+}
+
+section h2 {
+  color: #ff9d00;
+  margin-bottom: 20px;
+}
+
+.menu {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 15px;
+}
+
+.card {
+  background: #202020;
+  border-radius: 12px;
+  overflow: hidden;
+  padding-bottom: 15px;
+  text-align: center;
+}
+
+.food {
+  height: 115px;
+  background: #333;
+  display: grid;
+  place-items: center;
+  font-size: 65px;
+}
+
+.card h3 {
+  margin: 12px 5px;
+}
+
+.card p {
+  color: #ffbd52;
+  margin-bottom: 12px;
+}
+
+.card button {
+  background: #ff9d00;
+  border: none;
+  padding: 9px 16px;
+  border-radius: 6px;
+  font-weight: bold;
+}
+
+.cart {
+  background: #202020;
+  padding: 18px;
+  border-radius: 12px;
+  line-height: 2;
+}
+
+.cart button {
+  background: #ff9d00;
+  border: none;
+  padding: 12px;
+  width: 100%;
+  border-radius: 7px;
+  font-weight: bold;
+  margin-top: 12px;
+}
+
+footer {
+  text-align: center;
+  padding: 25px;
+  color: #aaa;
+  background: #1b1b1b;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>🍔 TASTY HOUSE</h1>
+  <p>الطعم الذي لا يُنسى</p>
+</header>
+
+<div class="hero">
+  <h2>أهلاً بك في عالم الطعم اللذيذ</h2>
+  <p>
+    أشهى الوجبات والمأكولات الطازجة
+    بانتظارك يومياً
+  </p>
+  <button onclick="document.getElementById('menu').scrollIntoView()">
+    تصفح القائمة
+  </button>
+</div>
+
+<section id="menu">
+  <h2>🍟 قائمة الطعام</h2>
+
+  <div class="menu">
+
+    <div class="card">
+      <div class="food">🍔</div>
+      <h3>برغر كلاسيك</h3>
+      <p>15 شيكل</p>
+      <button onclick="add('برغر كلاسيك',15)">
+        أضف للسلة
+      </button>
+    </div>
+
+    <div class="card">
+      <div class="food">🍕</div>
+      <h3>بيتزا</h3>
+      <p>25 شيكل</p>
+      <button onclick="add('بيتزا',25)">
+        أضف للسلة
+      </button>
+    </div>
+
+    <div class="card">
+      <div class="food">🍟</div>
+      <h3>بطاطا مقلية</h3>
+      <p>8 شيكل</p>
+      <button onclick="add('بطاطا مقلية',8)">
+        أضف للسلة
+      </button>
+    </div>
+
+    <div class="card">
+      <div class="food">🥤</div>
+      <h3>مشروب</h3>
+      <p>5 شيكل</p>
+      <button onclick="add('مشروب',5)">
+        أضف للسلة
+      </button>
+    </div>
+
+  </div>
+</section>
+
+<section>
+  <h2>🛒 سلة الطلبات</h2>
+
+  <div class="cart">
+    <div id="items">السلة فارغة حالياً</div>
+    <h3>المجموع: <span id="total">0</span> شيكل</h3>
+
+    <button onclick="order()">
+      إرسال الطلب عبر واتساب
+    </button>
+  </div>
+</section>
+
+<footer>
+  <p>© 2026 TASTY HOUSE</p>
+  <p>شكراً لزيارتكم ❤️</p>
+</footer>
+
+<script>
+let cart = [];
+
+function add(name, price) {
+  cart.push({name, price});
+  showCart();
+}
+
+function showCart() {
+  let items = document.getElementById("items");
+  let total = 0;
+
+  items.innerHTML = "";
+
+  cart.forEach(item => {
+    total += item.price;
+    items.innerHTML +=
+      `<p>${item.name} - ${item.price} شيكل</p>`;
+  });
+
+  document.getElementById("total").textContent = total;
+
+  if (cart.length === 0) {
+    items.textContent = "السلة فارغة حالياً";
+  }
+}
+
+function order() {
+  if (cart.length === 0) {
+    alert("أضف وجبة للسلة أولاً");
+    return;
+  }
+
+  let message = "مرحباً، أريد طلب:\n";
+
+  cart.forEach(item => {
+    message += item.name + " - " + item.price + " شيكل\n";
+  });
+
+  message += "المجموع: " +
+    cart.reduce((sum,item) => sum + item.price,0) +
+    " شيكل";
+
+  alert("هذا نموذج تجريبي. سنربط رقم واتساب المطعم لاحقاً.");
+}
+</script>
+
+</body>
+</html>
